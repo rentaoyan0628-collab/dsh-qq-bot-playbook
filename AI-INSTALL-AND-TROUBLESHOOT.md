@@ -107,6 +107,8 @@ DandanLLab/dsh-channel-qq 是插件式通道，Aegink/dsh-channel-qq 是其早�
 | 图片到了但报超时 / 重复发图 | [playbook/10-models-and-media.md](playbook/10-models-and-media.md) | 「没收到回执」不等于「没送到」，不要重发 |
 | 文档、压缩包发不出去 | [playbook/10-models-and-media.md](playbook/10-models-and-media.md) | 图文两条通道不通用，要单独的文件发送路径 |
 | 它太爱说话 / 一说话连发几条 | [playbook/08-operations-layer.md](playbook/08-operations-layer.md) 与 [10](playbook/10-models-and-media.md) | 先降唤醒概率，再调发送限流 |
+| 语音条沙/糊、咬字怪 | [docs/voice-genie-backend.md](docs/voice-genie-backend.md) | 先看参考音的频谱（4kHz 以上能量占比），再怀疑后端 |
+| 值班/会话被唤醒但完全不回话 | [playbook/10-models-and-media.md](playbook/10-models-and-media.md) | 日志出现 `NO_ADAPTER` 就是 provider 没有适配器；改完必须重启 DSH |
 
 这几类「修好」的判据都是行为验证（换会话再问一次、换模型再问一次、重启再问一次），不是看配置写没写进去。
 ## 3. 安装或修复后必须验收

@@ -1,6 +1,6 @@
 ---
 name: start-qq
-description: "按用户口令一键启动/自检 QQ 链路：SnowLuma 网关、QQ bridge、GPT-SoVITS 语音、ACE 点歌 worker、DSH 传话箱 watcher 和 DSH 上下文水位守卫，全部后台隐藏运行；并自检直播间只读弹幕工具（bili_live_info / bili_live_feed）与 QQ 侧白名单是否就位。用户说「启动QQ」「开QQ」「拉起QQ」「把QQ服务开起来」或类似话时加载并使用。"
+description: "按用户口令一键启动/自检 QQ 链路：SnowLuma 网关、QQ bridge、语音后端（GENIE shim；旧版 GPT-SoVITS 可回滚）、ACE 点歌 worker、DSH 传话箱 watcher 和 DSH 上下文水位守卫，全部后台隐藏运行；并自检直播间只读弹幕工具（bili_live_info / bili_live_feed）与 QQ 侧白名单是否就位。用户说「启动QQ」「开QQ」「拉起QQ」「把QQ服务开起来」或类似话时加载并使用。"
 ---
 
 # 启动 QQ 链路
@@ -28,7 +28,8 @@ Start-Process -FilePath 'powershell.exe' `
 |---|---|---|
 | SnowLuma 网关 | `<SnowLuma 目录>\index.mjs` | 127.0.0.1:3000 / 3001（OneBot） |
 | SnowLuma WebUI | 同上（网关自带） | 127.0.0.1:5099 |
-| GPT-SoVITS 语音 | `<GPT-SoVITS 目录>\… -I api_v2.py -a 127.0.0.1 -p 9881` | 127.0.0.1:**9881**（不是 9880） |
+| 语音后端（现役） | `<GENIE 目录>\shim_9881.py`（用该目录 venv 的 python 启动） | 127.0.0.1:**9882**；需 `GENIE_DATA_DIR`、`GENIE_THREADS=6`、`SHIM_PORT=9882` |
+| 语音后端（已停用，回滚用） | `<GPT-SoVITS 目录>\… api_v2.py -a 127.0.0.1 -p 9881` | 127.0.0.1:9881 |
 | QQ bridge | `<你的用户目录>\qq-bridge\src\bridge.js`（经 `start.bat`，带 `:loop` 自愈） | 127.0.0.1:3100 |
 | ACE 点歌 worker | `workers\song-worker.mjs` | `node.exe` 命令行含 `song-worker.mjs` |
 | DSH 传话箱 watcher | `autostart\dsh-inbox-watcher.mjs` | 命令行含 `dsh-inbox-watcher.mjs` |
@@ -41,9 +42,9 @@ watchdog 自带单实例锁（`state\autostart.pid`）；已在跑时再启动�
 
 ## 等待并验证
 
-**验收只等 3000 / 3001 / 3100 三个端口**，语音端口 9881 不算验收条件。
+**验收只等 3000 / 3001 / 3100 三个端口**，语音端口 9882 不算验收条件。
 
-原因：GPT-SoVITS 首次加载模型要预热 100 秒左右，把它算进「链路没起来」会让人以为启动失败、去反复重启，反而更慢。语音是后台慢慢起的，watchdog 下一轮看到没起会自己补。
+原因：GENIE shim 首次加载模型约 5 秒；旧版 GPT-SoVITS 要预热 100 秒左右。把语音算进「链路没起来」会让人以为启动失败、去反复重启，反而更慢。语音是后台慢慢起的，watchdog 下一轮看到没起会自己补。为什么换成 GENIE、以及什么情况下该换回去：[voice-genie-backend.md](../../docs/voice-genie-backend.md)。
 
 ```powershell
 $ports = 3000,3001,3100

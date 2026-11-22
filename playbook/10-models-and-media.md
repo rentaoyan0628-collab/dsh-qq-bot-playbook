@@ -152,6 +152,24 @@ if (-not (Test-Port 8787)) {
 
 把 `agent-default-model.provider` 改成代理 provider 之后，**所有**会话都会走代理 —— 包括工作会话、刷视频的值班会话。这通常不是你想要的：只想给 QQ 加温度，就别动 `agent-default-model`，只改桥接配置里的 `dsh.provider`。B 站插件那条路更简单，它自己就直接传 `temperature: 0.9`，根本不需要代理。
 
+#### 5. provider 必须真的有适配器，否则整轮静默失败
+
+`cordis.patch.yml` 里把 `agent-default-model.provider` 指向一个 provider，如果这台机器**没有为它注册适配器**，会话拉起来是这样：
+
+```text
+dsh: NO_ADAPTER: no adapter registered for provider "deepseek-tuning"
+```
+
+它不会让配置报错、也不会让界面变红。桥接照常把消息投进值班会话，值班会话被唤醒、模型起不来，于是「看见了但不回」——从 QQ 那边看就是机器人突然不理人，而日志里每轮都是这一行。
+
+排查顺序：
+
+1. `list_subagent_models` 看这台机器真正可用的 provider 列表；
+2. 确认 `agent-default-model` 指向的在列表里（`deepseek-account` 这类才是真适配器，`deepseek-tuning` 是本地代理 provider，代理不在就没有适配器）；
+3. 改完 **必须重启 DSH** —— `cordis.patch.yml` 是启动时读的，不重启等于没改。
+
+同一种坑还有第二种形态：provider 指向本地调参代理（8787），代理挂了不会报错，所有会话一起等一个连不上的端口，表现是「模型变慢」而不是「模型不见」。
+
 ---
 
 ## 二、发图：超时不等于失败

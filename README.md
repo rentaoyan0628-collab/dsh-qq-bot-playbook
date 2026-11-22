@@ -4,7 +4,7 @@
 
 不是框架，不是代码库，是**一整套实践笔记**：能直接用的 skill、要按环境改的 skill、以及「原生没有的能力该怎么设计」的经验篇。
 
-最后核对：**2026-11-10**（DSH `0.2.1-rc.5`、Windows 11、SnowLuma v2.1.1）。
+最后核对：**2026-11-22**（DSH `0.2.1-rc.5`、Windows 11、SnowLuma v2.1.1）。这一轮主要更新：**语音后端换成 GENIE**（[docs/voice-genie-backend.md](docs/voice-genie-backend.md)），以及模型 provider 指向不存在的适配器导致「看见但不回」的踩坑记录。
 
 ## SnowLuma 已私密：新安装与老用户迁移请分开看
 
@@ -26,6 +26,7 @@
 | 要按步骤手装 | [docs/setup-manual.md](docs/setup-manual.md) |
 | 想知道「为什么要这么做」 | [playbook/](playbook/) 十篇，每篇都是取舍与坑 |
 | 只要一条命令把停掉的链路拉起来 | [skills-adapt/start-qq](skills-adapt/start-qq/SKILL.md) |
+| 语音条糊、咬字怪，或者想换语音后端 | [docs/voice-genie-backend.md](docs/voice-genie-backend.md) |
 
 ## 视频对应哪一个项目？先别装错
 
@@ -207,7 +208,7 @@ macOS/Linux:  ~/.agents/skills/<技能名>/SKILL.md
 
 如果已换 NapCat，先按 [迁移篇](docs/napcat-migration.md) 适配守护；不要直接执行会硬编码重拉 SnowLuma 的旧启动脚本。
 
-用 `skills-adapt/start-qq`：一条命令把整条链路拉回来，然后只看三个端口（3000 / 3001 / 3100）。语音（9881）预热要一分多钟，**不算验收项**——等它等于白等。
+用 `skills-adapt/start-qq`：一条命令把整条链路拉回来，然后只看三个端口（3000 / 3001 / 3100）。语音后端（GENIE shim，9882）加载模型约 5 秒，**不算验收项**；旧的 GPT-SoVITS（9881）如果还留着当备胎，那才是预热一分多钟。
 
 ### 路径 A：让它先在 QQ 里说话
 
@@ -259,7 +260,7 @@ macOS/Linux:  ~/.agents/skills/<技能名>/SKILL.md
 
 | skill | 干什么 | 要改什么 |
 |---|---|---|
-| `start-qq` | 一键启动/自检整条链路：SnowLuma（3000/3001，WebUI 5099）、桥接 3100、GPT-SoVITS（**9881**）、点歌 worker、传话箱 watcher、上下文守卫、抖音私信值班、本地调参代理 8787 | 全部路径、端口、进程名；验收只等 3000/3001/3100 |
+| `start-qq` | 一键启动/自检整条链路：SnowLuma（3000/3001，WebUI 5099）、桥接 3100、语音后端（GENIE shim **9882**；旧 GPT-SoVITS **9881** 作回滚备胎）、点歌 worker、传话箱 watcher、上下文守卫、抖音私信值班、本地调参代理 8787 | 全部路径、端口、进程名；验收只等 3000/3001/3100 |
 | `bili-live-hangout` | 去 B 站直播间挂着陪聊（插件已把收弹幕 + 判断 + 发弹幕全包了）：找房间、10 位房间号怎么解析、放行名单、自动陪聊参数、叫醒通道 | 房间号规则、插件家目录、webhook 地址 |
 | `qq-admin-relay` | 管理员把本机任务转交给 DSH；代发私信给指定好友 | 白名单、工具名 |
 | `qq-private-on-demand-share` | 跨会话口风纪律：自己人之间记得住，引用必须带名字，不主动播报 | 框架通用，具体规则按你的信任模型改 |
